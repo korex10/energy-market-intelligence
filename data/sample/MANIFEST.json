@@ -1,0 +1,28 @@
+{
+  "description": "Frozen snapshot of EIA daily spot prices (public domain) used as a reproducible offline fallback and for tests. Retrieved via the github.com/datasets mirror of EIA files.",
+  "retrieved": "2026-11-28",
+  "as_of": "2026-11-24",
+  "series": {
+    "wti": {
+      "file": "wti.csv",
+      "rows": 1223,
+      "first": "2022-01-03",
+      "last": "2026-11-24",
+      "sha256": "2cdccb7e3f6c409887a722e1b00625c51cecaf4c479a88e247d3a035fa31eb09"
+    },
+    "brent": {
+      "file": "brent.csv",
+      "rows": 1238,
+      "first": "2022-01-03",
+      "last": "2026-11-24",
+      "sha256": "67ffddeec9a5c436cdd666bf7bfb4d4d23951a1dd90d2cfc92b0363914db8fad"
+    },
+    "henry_hub": {
+      "file": "henry_hub.csv",
+      "rows": 1223,
+      "first": "2022-01-03",
+      "last": "2026-11-24",
+      "sha256": "b83bbcc9ab713701f077c26fca71c2d6ef18232ba267850f59706769709ccbbc"
+    }
+  }
+}

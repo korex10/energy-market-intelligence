@@ -1,0 +1,77 @@
+{
+  "title": "Energy Market Intelligence: Price Briefing",
+  "z_threshold": 2.5,
+  "history_start": "2015-01-01",
+  "spread_band_usd": [
+    -5,
+    25
+  ],
+  "series": [
+    {
+      "id": "wti",
+      "name": "WTI crude oil (U.S.)",
+      "unit": "$/bbl",
+      "prefix": "$",
+      "eia": {
+        "route": "petroleum/pri/spt",
+        "facet": "series",
+        "series": "RWTC",
+        "frequency": "daily",
+        "units": "$/BBL"
+      },
+      "mirror_url": "https://raw.githubusercontent.com/datasets/oil-prices/main/data/wti-daily.csv",
+      "plausible_range": [
+        -50,
+        250
+      ],
+      "max_staleness_days": 10,
+      "about": "West Texas Intermediate (WTI): the main U.S. crude oil benchmark, priced at Cushing, Oklahoma.",
+      "unit_long": "barrel",
+      "short": "WTI"
+    },
+    {
+      "id": "brent",
+      "name": "Brent crude oil (international)",
+      "unit": "$/bbl",
+      "prefix": "$",
+      "eia": {
+        "route": "petroleum/pri/spt",
+        "facet": "series",
+        "series": "RBRTE",
+        "frequency": "daily",
+        "units": "$/BBL"
+      },
+      "mirror_url": "https://raw.githubusercontent.com/datasets/oil-prices/main/data/brent-daily.csv",
+      "plausible_range": [
+        0,
+        250
+      ],
+      "max_staleness_days": 10,
+      "about": "Brent: the main international crude oil benchmark, priced in Europe (North Sea).",
+      "unit_long": "barrel",
+      "short": "Brent"
+    },
+    {
+      "id": "henry_hub",
+      "name": "Henry Hub natural gas (U.S.)",
+      "unit": "$/MMBtu",
+      "prefix": "$",
+      "eia": {
+        "route": "natural-gas/pri/fut",
+        "facet": "series",
+        "series": "RNGWHHD",
+        "frequency": "daily",
+        "units": "$/MMBTU"
+      },
+      "mirror_url": "https://raw.githubusercontent.com/datasets/natural-gas/main/data/daily.csv",
+      "plausible_range": [
+        0,
+        50
+      ],
+      "max_staleness_days": 10,
+      "about": "Henry Hub: the main U.S. natural gas benchmark, priced in Louisiana.",
+      "unit_long": "million British thermal units (MMBtu)",
+      "short": "Henry Hub"
+    }
+  ]
+}

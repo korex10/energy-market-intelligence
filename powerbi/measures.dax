@@ -1,0 +1,67 @@
+// Energy Market Intelligence: DAX measures. Put them in a table named _Measures
+// (Home > Enter data > name it _Measures > Load; then New measure for each block).
+// Definitions match sql/queries/latest_snapshot.sql and emi/metrics.py exactly:
+//   "N days ago" = last close on or before (last date - N calendar days)
+//   52-week window = dates strictly after (last date - 365 days)
+// Use with a single-select slicer on dim_series[name].
+
+Price (Avg) = AVERAGE ( fact_price[value] )                                  // format: 0.00
+
+Last Date = CALCULATE ( MAX ( fact_price[date] ), ALL ( dim_date ) )        // format: yyyy-mm-dd
+
+Price (Last) =
+VAR d = [Last Date]
+RETURN CALCULATE ( [Price (Avg)], ALL ( dim_date ), fact_price[date] = d )   // 0.00
+
+
+Price 7d Ago =
+VAR d = [Last Date]
+VAR prior = CALCULATE ( MAX ( fact_price[date] ), ALL ( dim_date ), fact_price[date] <= d - 7 )
+RETURN CALCULATE ( [Price (Avg)], ALL ( dim_date ), fact_price[date] = prior )
+
+Price 30d Ago =
+VAR d = [Last Date]
+VAR prior = CALCULATE ( MAX ( fact_price[date] ), ALL ( dim_date ), fact_price[date] <= d - 30 )
+RETURN CALCULATE ( [Price (Avg)], ALL ( dim_date ), fact_price[date] = prior )
+
+Price 365d Ago =
+VAR d = [Last Date]
+VAR prior = CALCULATE ( MAX ( fact_price[date] ), ALL ( dim_date ), fact_price[date] <= d - 365 )
+RETURN CALCULATE ( [Price (Avg)], ALL ( dim_date ), fact_price[date] = prior )
+
+WoW % = DIVIDE ( [Price (Last)] - [Price 7d Ago], [Price 7d Ago] )          // format: 0.0%
+MoM % = DIVIDE ( [Price (Last)] - [Price 30d Ago], [Price 30d Ago] )        // 0.0%
+YoY % = DIVIDE ( [Price (Last)] - [Price 365d Ago], [Price 365d Ago] )      // 0.0%
+
+52w High =
+VAR d = [Last Date]
+RETURN CALCULATE ( MAX ( fact_price[value] ), ALL ( dim_date ), fact_price[date] > d - 365 )
+
+52w Low =
+VAR d = [Last Date]
+RETURN CALCULATE ( MIN ( fact_price[value] ), ALL ( dim_date ), fact_price[date] > d - 365 )
+
+Position in 52w Range % = DIVIDE ( [Price (Last)] - [52w Low], [52w High] - [52w Low] )   // 0.0%
+
+Monthly Avg Price = AVERAGEX ( VALUES ( dim_date[year_month] ), [Price (Avg)] )
+
+Brent-WTI Spread =
+CALCULATE ( [Price (Avg)], dim_series[series_id] = "brent" )
+    - CALCULATE ( [Price (Avg)], dim_series[series_id] = "wti" )
+
+Data Through = "Data through " & FORMAT ( [Last Date], "d mmm yyyy" )
+
+// ---------------- reconciliation (Power BI vs SQL). All should show 0.0000 for each series.
+Recon Δ Last  = [Price (Last)] - SELECTEDVALUE ( reconciliation_targets[last_value] )
+Recon Δ WoW   = 100 * [WoW %] - SELECTEDVALUE ( reconciliation_targets[chg_1w_pct] )
+Recon Δ YoY   = 100 * [YoY %] - SELECTEDVALUE ( reconciliation_targets[chg_1y_pct] )
+Recon Δ High  = [52w High] - SELECTEDVALUE ( reconciliation_targets[high_52w] )
+Recon Δ Low   = [52w Low] - SELECTEDVALUE ( reconciliation_targets[low_52w] )
+Recon Status  =
+VAR worst = MAXX ( { ABS ( [Recon Δ Last] ), ABS ( [Recon Δ WoW] ), ABS ( [Recon Δ YoY] ), ABS ( [Recon Δ High] ), ABS ( [Recon Δ Low] ) }, [Value] )
+RETURN IF ( ISBLANK ( worst ), "select one series", IF ( worst < 0.001, "✓ matches SQL", "✗ differs from SQL by " & FORMAT ( worst, "0.0000" ) ) )
+
+// ---------------- data quality page
+DQ Fails  = COUNTROWS ( FILTER ( dq_check_latest, dq_check_latest[status] = "FAIL" ) ) + 0
+DQ Warns  = COUNTROWS ( FILTER ( dq_check_latest, dq_check_latest[status] = "WARN" ) ) + 0
+Runs OK % = DIVIDE ( COUNTROWS ( FILTER ( run_history, run_history[status] IN { "OK", "OK_WITH_WARNINGS" } ) ), COUNTROWS ( run_history ) )

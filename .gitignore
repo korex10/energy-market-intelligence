@@ -1,0 +1,22 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# generated
+output/
+data/raw/
+*.db
+*.db-journal
+
+# Power BI local files (the .pbix is committed only when deliberately exported)
+*.pbix.bak
+.pbi/localSettings.json
+.pbi/cache.abf
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
