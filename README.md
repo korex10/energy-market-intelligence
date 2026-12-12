@@ -23,7 +23,7 @@ and plain-English insights that are machine-checked against the numbers.
 
 ## Quick start (Windows PowerShell)
 ```powershell
-cd energy-market-intelligence-pipeline
+cd energy-market-intelligence
 python -m pip install -r requirements.txt
 copy .env.example .env          # then put your free EIA key in .env (optional)
 python -m pytest -q             # 44 tests, no network needed
